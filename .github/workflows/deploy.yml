@@ -45,9 +45,10 @@ jobs:
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_AUTHORITY: ${{ vars.VITE_FIREBASE_AUTHORITY }}
           VITE_FIREBASE_FUNCTIONS_REGION: ${{ vars.VITE_FIREBASE_FUNCTIONS_REGION }}
-        # Project sites live at /<repo>/; user sites (<user>.github.io) live at /.
+        # Project sites live at /<repo>/; user sites (<user>.github.io) and
+        # sites on a custom domain (public/CNAME) live at /.
         run: |
-          if [[ "${GITHUB_REPOSITORY#*/}" == "${GITHUB_REPOSITORY_OWNER}.github.io" ]]; then
+          if [[ -f public/CNAME || "${GITHUB_REPOSITORY#*/}" == "${GITHUB_REPOSITORY_OWNER}.github.io" ]]; then
             VITE_BASE="/" npm run build
           else
             VITE_BASE="/${GITHUB_REPOSITORY#*/}/" npm run build

@@ -289,7 +289,7 @@ export function BoardEditor({
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex items-baseline gap-3">
-              <span className="font-display text-lg font-bold">Tile {HEX_LABELS[selected!]}</span>
+              <span className="font-serif text-2xl">Tile {HEX_LABELS[selected!]}</span>
               {guesses && (
                 <span className="text-xs text-sea-200">
                   read as {RESOURCE_LABELS[guesses[selected!].type]} ·{' '}

@@ -139,11 +139,11 @@ export function PlayHome() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Link to="/play/new" className="panel flex flex-col gap-2 p-5 transition hover:bg-white/10">
-          <span className="font-display text-2xl font-bold">New game</span>
+          <span className="font-serif text-3xl">New game</span>
           <span className="text-sm text-sea-200">Choose a mode, invite friends or add bots.</span>
         </Link>
         <form onSubmit={join} className="panel flex flex-col gap-3 p-5">
-          <span className="font-display text-2xl font-bold">Join a game</span>
+          <span className="font-serif text-3xl">Join a game</span>
           <div className="flex gap-2">
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="CODE" maxLength={6}
               disabled={!configured} aria-label="Game code"

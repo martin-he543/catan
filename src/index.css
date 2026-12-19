@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Space Grotesk: buttons, labels and numerals (what Outfit did).
+     Manrope: body text (what Inter did).
+     Instrument Serif: headings; see the h1–h3 rule below. */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
   /* Pulled from the tile art so the chrome matches the board. */
   --color-sea-50: #e6f6fd;
@@ -67,3 +71,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Page and section headings use Instrument Serif. It only has a regular weight,
+   so the bold the old display face carried is dropped rather than faked. Small
+   uppercase labels that happen to be headings stay in the label face. Unlayered
+   so it wins over the font-bold / text-* utilities on the same element. */
+:is(h1, h2, h3, h4).font-display:not(.uppercase, .text-sm) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  /* Instrument Serif is narrow with a small x-height; even it out. */
+  font-size-adjust: 0.6;
+}
+.font-serif { font-size-adjust: 0.6; }
