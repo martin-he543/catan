@@ -4,9 +4,12 @@ import { Home } from './pages/Home'
 import { Generator } from './pages/Generator'
 import { Import } from './pages/Import'
 import { Position } from './pages/Position'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { importOrReload } from './lib/stale-build'
 
-// Online play pulls in Firebase and the rules engine, so it loads on demand.
-const Play = lazy(() => import('./pages/Play'))
+// Online play pulls in Firebase and the rules engine, so it loads on demand. If a
+// deploy has since replaced its chunk, reload rather than fail.
+const Play = lazy(importOrReload(() => import('./pages/Play')))
 
 const NAV = [
   { to: '/', label: 'Resources', end: true },
@@ -78,26 +81,30 @@ function NotFound() {
 }
 
 export default function App() {
+  // Keyed by the first path segment, so leaving a crashed page clears the error.
+  const section = useLocation().pathname.split('/')[1] ?? ''
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollToTop />
       <Header />
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/board" element={<Generator />} />
-          <Route path="/import" element={<Import />} />
-          <Route path="/position" element={<Position />} />
-          <Route
-            path="/play/*"
-            element={
-              <Suspense fallback={<p className="px-4 py-24 text-center text-sea-200">Setting up the table…</p>}>
-                <Play />
-              </Suspense>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <ErrorBoundary key={section}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/board" element={<Generator />} />
+            <Route path="/import" element={<Import />} />
+            <Route path="/position" element={<Position />} />
+            <Route
+              path="/play/*"
+              element={
+                <Suspense fallback={<p className="px-4 py-24 text-center text-sea-200">Setting up the table…</p>}>
+                  <Play />
+                </Suspense>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       <footer className="border-t border-white/10 px-4 py-6 text-center text-xs text-sea-200 lg:px-8">
         Board generator originally forked from{' '}

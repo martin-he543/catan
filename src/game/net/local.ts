@@ -3,6 +3,7 @@
  * localStorage so a refresh doesn't lose them. No Firebase needed.
  */
 import type { Action, GameState } from '../engine/types'
+import { writeStored } from '../../lib/storage'
 
 /** One recorded action, with the random numbers it drew, so the game replays exactly. */
 export interface Move {
@@ -29,7 +30,8 @@ const gameKey = (id: string) => `catan.local.${id}`
 
 function readIndex(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(INDEX_KEY) ?? '[]') as string[]
+    const index: unknown = JSON.parse(localStorage.getItem(INDEX_KEY) ?? '[]')
+    return Array.isArray(index) ? index.filter((x): x is string => typeof x === 'string') : []
   } catch {
     return []
   }
@@ -60,15 +62,24 @@ export function saveLocalGame(game: LocalGame) {
     for (const old of listLocalGames().reverse()) {
       if (old.id !== game.id && old.state.phase === 'ended') deleteLocalGame(old.id)
     }
-    localStorage.setItem(gameKey(game.id), JSON.stringify(entry))
+    if (!writeStoredOrFail(gameKey(game.id), JSON.stringify(entry))) return // Play on, unsaved.
   }
   const index = readIndex().filter((x) => x !== game.id)
-  localStorage.setItem(INDEX_KEY, JSON.stringify([game.id, ...index].slice(0, 30)))
+  writeStored(INDEX_KEY, JSON.stringify([game.id, ...index].slice(0, 30)))
 }
 
 export function deleteLocalGame(id: string) {
-  localStorage.removeItem(gameKey(id))
-  localStorage.setItem(INDEX_KEY, JSON.stringify(readIndex().filter((x) => x !== id)))
+  writeStored(gameKey(id), null)
+  writeStored(INDEX_KEY, JSON.stringify(readIndex().filter((x) => x !== id)))
+}
+
+function writeStoredOrFail(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export const newLocalId = () => `L${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`

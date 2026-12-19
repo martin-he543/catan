@@ -26,6 +26,7 @@ import {
   type AiProvider,
 } from '../lib/ai'
 import type { Game, PortType, Tile } from '../lib/types'
+import { readStored, writeStored } from '../lib/storage'
 
 /** The nine ports in the order the board lays them out, as a starting point. */
 const DEFAULT_PORTS: PortType[] = ['31', 'wheat', '31', 'brick', 'ore', '31', 'sheep', '31', 'lumber']
@@ -70,17 +71,17 @@ export function Import() {
   const [pasted, setPasted] = useState('')
   const [copied, setCopied] = useState(false)
   const [provider, setProvider] = useState<AiProvider>(() => {
-    const stored = localStorage.getItem(PROVIDER_STORAGE)
+    const stored = readStored(PROVIDER_STORAGE)
     return isProvider(stored) ? stored : 'claude'
   })
   const [keys, setKeys] = useState<Record<AiProvider, string>>(() =>
     Object.fromEntries(
-      AI_PROVIDERS.map((id) => [id, localStorage.getItem(PROVIDERS[id].storage) ?? '']),
+      AI_PROVIDERS.map((id) => [id, readStored(PROVIDERS[id].storage) ?? '']),
     ) as Record<AiProvider, string>,
   )
   const [models, setModels] = useState<Record<AiProvider, string>>(() =>
     Object.fromEntries(
-      AI_PROVIDERS.map((id) => [id, localStorage.getItem(modelStorage(id)) ?? '']),
+      AI_PROVIDERS.map((id) => [id, readStored(modelStorage(id)) ?? '']),
     ) as Record<AiProvider, string>,
   )
   const [notes, setNotes] = useState<string[]>([])
@@ -89,19 +90,17 @@ export function Import() {
 
   const chooseProvider = useCallback((next: AiProvider) => {
     setProvider(next)
-    localStorage.setItem(PROVIDER_STORAGE, next)
+    writeStored(PROVIDER_STORAGE, next)
   }, [])
 
   const saveKey = useCallback((which: AiProvider, key: string) => {
     setKeys((current) => ({ ...current, [which]: key }))
-    if (key) localStorage.setItem(PROVIDERS[which].storage, key)
-    else localStorage.removeItem(PROVIDERS[which].storage)
+    writeStored(PROVIDERS[which].storage, key)
   }, [])
 
   const saveModel = useCallback((which: AiProvider, model: string) => {
     setModels((current) => ({ ...current, [which]: model }))
-    if (model.trim()) localStorage.setItem(modelStorage(which), model.trim())
-    else localStorage.removeItem(modelStorage(which))
+    writeStored(modelStorage(which), model.trim())
   }, [])
 
   // Object URLs outlive the component unless we hand them back.
